@@ -4,7 +4,8 @@ plugins {
 
 def keystorePropertiesFile = rootProject.file('../keystore.properties')
 def keystoreProperties = new Properties()
-keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+def hasKeystore = keystorePropertiesFile.exists()
+if (hasKeystore) keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 
 android {
   namespace 'com.daitj.easycontrolfork.app'
@@ -26,12 +27,14 @@ android {
   }
   
   signingConfigs {
+    if (hasKeystore) {
       release {
           storeFile file(keystoreProperties['MY_KEYSTORE_FILE'])
           storePassword keystoreProperties['MY_KEYSTORE_PASSWORD']
           keyAlias keystoreProperties['MY_KEY_ALIAS']
           keyPassword keystoreProperties['MY_KEY_PASSWORD']
       }
+    }
   }
 
   buildTypes {
@@ -47,7 +50,7 @@ android {
       minifyEnabled true
       shrinkResources true
       proguardFiles 'proguard-rules.pro'
-      signingConfig signingConfigs.release
+      if (hasKeystore) signingConfig signingConfigs.release
     }
   }
 
